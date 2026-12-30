@@ -1,0 +1,33 @@
+{
+  "name": "goldesel-mini-app",
+  "version": "1.0.0",
+  "description": "Goldesel als Nimiq Mini App",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc --noEmit && vite build",
+    "build:prototyp": "vite build --mode prototyp --outDir dist-prototyp",
+    "preview": "vite preview --host",
+    "test": "node --experimental-strip-types test/einordnen.test.ts"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@fontsource-variable/outfit": "^6.0.1",
+    "@fontsource/grenze-gotisch": "^6.0.2",
+    "@nimiq/core": "^2.25.0",
+    "@nimiq/mini-app-sdk": "^0.2.6",
+    "qrcode-generator": "^2.0.4",
+    "vue": "^3.5.48"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.1.2",
+    "puppeteer-core": "^25.19.0",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.6",
+    "vite-plugin-singlefile": "^2.3.4",
+    "vue-tsc": "^3.4.5"
+  },
+  "private": true,
+  "type": "module"
+}
