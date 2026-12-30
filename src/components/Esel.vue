@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { SZENEN, belebe } from '../wiese'
 import { stufe, stufen } from '../store'
 import { ui } from '../ui'
 import jung from '../assets/esel-jung.jpg'
@@ -24,9 +25,24 @@ watch(() => ui.goldregen, (n) => {
   muenzen.value = neu
   window.setTimeout(() => { if (muenzen.value === neu || muenzen.value[0]?.id === neu[0].id) muenzen.value = [] }, 6500)
 }, { immediate: true })
+
+// Bewegung: nur wenn der Nutzer Bewegungen nicht abgeschaltet hat und das Gerät WebGL kann. Sonst bleibt das Bild stehen.
+const leinwand = ref<HTMLCanvasElement>()
+const bewegt = ref(false)
+let stopp: (() => void) | null = null
+function starteBewegung(e: Event) {
+  stopp?.(); stopp = null; bewegt.value = false
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !leinwand.value) return
+  stopp = belebe(leinwand.value, e.target as HTMLImageElement, SZENEN[stufe.value])
+  // Erst zeigen, wenn das erste Bild gezeichnet ist.
+  if (stopp) requestAnimationFrame(() => requestAnimationFrame(() => { bewegt.value = !!stopp }))
+}
+watch(stufe, () => { stopp?.(); stopp = null; bewegt.value = false })
+onBeforeUnmount(() => stopp?.())
 </script>
 
 <template>
-  <Transition name="stufe"><img :key="stufe" class="bild" :src="bild.src" :alt="`${stufen[stufe].name} auf der Wiese`"></Transition>
+  <Transition name="stufe"><img :key="stufe" class="bild" :src="bild.src" :alt="`${stufen[stufe].name} auf der Wiese`" @load="starteBewegung"></Transition>
+  <canvas :key="`l${stufe}`" ref="leinwand" class="bild leinwand" :class="{ da: bewegt }" aria-hidden="true" />
   <i v-for="m in muenzen" :key="m.id" class="muenze" aria-hidden="true" :style="{ left: `${bild.x}%`, top: `${bild.y}%`, '--dx': `${m.dx}cqw`, '--dy': `${(bild.boden - bild.y) * 0.65 + m.dy}cqw`, animationDelay: `${m.warte}ms` }" />
 </template>

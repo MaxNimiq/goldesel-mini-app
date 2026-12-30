@@ -94,3 +94,4 @@ dialog { border: 0; margin: auto auto 0; width: min(100%, 430px); max-width: non
 .haken { display: flex; gap: 10px; align-items: flex-start; margin-top: 10px; min-height: 44px; }
 .haken input { width: 24px; height: 24px; flex: none; margin: 2px 0 0; }
 .grund { display: block; margin-top: 8px; opacity: .75; word-break: break-word; }
+.leinwand { opacity: 0; transition: opacity .6s; pointer-events: none } .leinwand.da { opacity: 1 }
