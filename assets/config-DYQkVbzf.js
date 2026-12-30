@@ -1,0 +1,1 @@
+var e={testnet:`https://validators-api-test.je-cf9.workers.dev/api/v1/validators`,mainnet:`https://validators-api-main.je-cf9.workers.dev/api/v1/validators`},t=[`/dns4/seed1.pos.nimiq-testnet.com/tcp/8443/wss`],n=[`mainnet`,`testnet`],r=1e5;export{e as i,r as n,t as r,n as t};
