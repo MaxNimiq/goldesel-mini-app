@@ -27,7 +27,7 @@ void main(){
   for(int i=0;i<${W};i++){
     float w=in_(v,wind[i]); if(w<=0.) continue;
     float hoch=clamp((wind[i].y+wind[i].w-v.y)/(2.*wind[i].w),0.,1.);
-    float boe=sin(t*.9+v.x*7.+float(i)*1.7)+.5*sin(t*.37+v.x*3.+float(i));
+    float boe=sin(t*1.1+v.x*7.+float(i)*1.7)+.6*sin(t*.43+v.x*3.+float(i))+.25*sin(t*2.6+v.x*13.);
     q.x-=kraft[i]*w*hoch*hoch*boe;
   }
   q.y-=(v.y-atem.y)*zug*in_(v,atem);
@@ -64,7 +64,7 @@ export function belebe(leinwand: HTMLCanvasElement, foto: HTMLImageElement, szen
   const leer = (n: number, je: number) => new Float32Array(n * je)
   const gelF = leer(G, 4), umF = leer(G, 2), windF = leer(W, 4), kraftF = leer(W, 1)
   gel.forEach((g, i) => { gelF.set([...g.mitte, g.rx, g.ry], i * 4); umF.set(g.um, i * 2) })
-  wind.forEach((w, i) => { windF.set([...w.mitte, w.rx, w.ry], i * 4); kraftF[i] = 0.006 * (w.kraft ?? 1) })
+  wind.forEach((w, i) => { windF.set([...w.mitte, w.rx, w.ry], i * 4); kraftF[i] = 0.011 * (w.kraft ?? 1) })
   gl.uniform4fv(u('gel[0]'), gelF); gl.uniform2fv(u('um[0]'), umF); gl.uniform4fv(u('wind[0]'), windF); gl.uniform1fv(u('kraft[0]'), kraftF)
   gl.uniform1f(u('seite'), foto.naturalWidth / foto.naturalHeight)
   const a = szene.atem; gl.uniform4f(u('atem'), a?.mitte[0] ?? 0, a?.mitte[1] ?? 0, a?.rx ?? 0.001, a?.ry ?? 0.001)
@@ -83,17 +83,17 @@ export function belebe(leinwand: HTMLCanvasElement, foto: HTMLImageElement, szen
     if (leinwand.width !== breite || leinwand.height !== hoehe) { leinwand.width = breite; leinwand.height = hoehe; gl!.viewport(0, 0, breite, hoehe) }
     const t = (jetzt - start) / 1000
     // Der Esel frisst ein paar Sekunden, hebt den Kopf ein Stück und kaut, dann frisst er weiter.
-    const frisst = 0.5 + 0.5 * Math.sin(t * 0.45)
+    const frisst = 0.5 + 0.5 * Math.sin(t * 0.6)
     gel.forEach((g, i) => {
       wink[i] = g.winkel * (
         g.art === 'grasen' ? -0.6 * (1 - frisst) + 0.25 * frisst * Math.sin(t * 2.1)
         : g.art === 'nicken' ? 0.6 * Math.sin(t * 0.5) + 0.4 * Math.sin(t * 0.23 + 1)
-        : g.art === 'ohr' ? zucken(t, 7.3, i * 2.9)
-        : 0.35 * Math.sin(t * 0.8) + zucken(t, 5.1, 1.5))
+        : g.art === 'ohr' ? zucken(t, 4.1, i * 1.3)
+        : 0.6 * Math.sin(t * 1.1) + 0.8 * zucken(t, 3.7, 1.5))
     })
     gl!.uniform1f(uT, t); gl!.uniform1fv(uWink, wink)
-    gl!.uniform1f(uZug, 0.012 * Math.sin(t * 1.3))
-    gl!.uniform1f(uBiss, k ? 0.0035 * Math.sin(t * 8.5) * (0.35 + 0.65 * (1 - frisst)) : 0)
+    gl!.uniform1f(uZug, 0.02 * Math.sin(t * 1.3))
+    gl!.uniform1f(uBiss, k ? 0.005 * Math.sin(t * 8.5) * (0.35 + 0.65 * (1 - frisst)) : 0)
     gl!.drawArrays(gl!.TRIANGLE_STRIP, 0, 4)
   }
   lauf = requestAnimationFrame(bild)
@@ -104,10 +104,10 @@ export function belebe(leinwand: HTMLCanvasElement, foto: HTMLImageElement, szen
 export const SZENEN: Szene[] = [
   { // Junger Esel, steht
     gelenke: [
-      { art: 'nicken', um: [0.43, 0.45], mitte: [0.335, 0.42], rx: 0.085, ry: 0.17, winkel: 0.022 },
-      { art: 'ohr', um: [0.31, 0.37], mitte: [0.295, 0.31], rx: 0.035, ry: 0.075, winkel: 0.16 },
-      { art: 'ohr', um: [0.355, 0.37], mitte: [0.36, 0.31], rx: 0.03, ry: 0.07, winkel: -0.12 },
-      { art: 'schweif', um: [0.6, 0.46], mitte: [0.615, 0.55], rx: 0.04, ry: 0.1, winkel: 0.09 },
+      { art: 'nicken', um: [0.43, 0.45], mitte: [0.335, 0.42], rx: 0.085, ry: 0.17, winkel: 0.04 },
+      { art: 'ohr', um: [0.31, 0.37], mitte: [0.295, 0.31], rx: 0.035, ry: 0.075, winkel: 0.22 },
+      { art: 'ohr', um: [0.355, 0.37], mitte: [0.36, 0.31], rx: 0.03, ry: 0.07, winkel: -0.22 },
+      { art: 'schweif', um: [0.6, 0.46], mitte: [0.615, 0.55], rx: 0.04, ry: 0.1, winkel: 0.15 },
     ],
     atem: { mitte: [0.5, 0.5], rx: 0.1, ry: 0.075 },
     wind: [
@@ -117,9 +117,9 @@ export const SZENEN: Szene[] = [
   },
   { // Großer Esel, grast
     gelenke: [
-      { art: 'grasen', um: [0.42, 0.47], mitte: [0.275, 0.7], rx: 0.115, ry: 0.24, winkel: 0.04 },
-      { art: 'ohr', um: [0.265, 0.665], mitte: [0.232, 0.645], rx: 0.04, ry: 0.05, winkel: 0.14 },
-      { art: 'schweif', um: [0.635, 0.335], mitte: [0.67, 0.42], rx: 0.05, ry: 0.11, winkel: 0.07 },
+      { art: 'grasen', um: [0.42, 0.47], mitte: [0.275, 0.7], rx: 0.115, ry: 0.24, winkel: 0.065 },
+      { art: 'ohr', um: [0.265, 0.665], mitte: [0.232, 0.645], rx: 0.04, ry: 0.05, winkel: 0.22 },
+      { art: 'schweif', um: [0.635, 0.335], mitte: [0.67, 0.42], rx: 0.05, ry: 0.11, winkel: 0.15 },
     ],
     atem: { mitte: [0.5, 0.42], rx: 0.13, ry: 0.1 },
     kauen: { mitte: [0.275, 0.85], r: 0.035 },
@@ -131,10 +131,10 @@ export const SZENEN: Szene[] = [
   },
   { // Esel mit Satteltaschen
     gelenke: [
-      { art: 'nicken', um: [0.4, 0.4], mitte: [0.235, 0.33], rx: 0.1, ry: 0.2, winkel: 0.012 },
-      { art: 'ohr', um: [0.205, 0.2], mitte: [0.19, 0.115], rx: 0.04, ry: 0.085, winkel: 0.1 },
-      { art: 'ohr', um: [0.255, 0.2], mitte: [0.255, 0.115], rx: 0.035, ry: 0.085, winkel: -0.08 },
-      { art: 'schweif', um: [0.8, 0.42], mitte: [0.82, 0.57], rx: 0.04, ry: 0.13, winkel: 0.06 },
+      { art: 'nicken', um: [0.4, 0.4], mitte: [0.235, 0.33], rx: 0.1, ry: 0.2, winkel: 0.03 },
+      { art: 'ohr', um: [0.205, 0.2], mitte: [0.19, 0.115], rx: 0.04, ry: 0.085, winkel: 0.22 },
+      { art: 'ohr', um: [0.255, 0.2], mitte: [0.255, 0.115], rx: 0.035, ry: 0.085, winkel: -0.22 },
+      { art: 'schweif', um: [0.8, 0.42], mitte: [0.82, 0.57], rx: 0.04, ry: 0.13, winkel: 0.15 },
     ],
     wind: [
       { mitte: [0.08, 0.92], rx: 0.14, ry: 0.11 }, { mitte: [0.93, 0.85], rx: 0.09, ry: 0.14 },
@@ -143,10 +143,10 @@ export const SZENEN: Szene[] = [
   },
   { // Esel mit Körben
     gelenke: [
-      { art: 'nicken', um: [0.4, 0.4], mitte: [0.22, 0.33], rx: 0.1, ry: 0.2, winkel: 0.012 },
-      { art: 'ohr', um: [0.2, 0.2], mitte: [0.185, 0.115], rx: 0.04, ry: 0.085, winkel: 0.1 },
-      { art: 'ohr', um: [0.25, 0.2], mitte: [0.25, 0.115], rx: 0.035, ry: 0.085, winkel: -0.08 },
-      { art: 'schweif', um: [0.815, 0.44], mitte: [0.828, 0.58], rx: 0.035, ry: 0.13, winkel: 0.06 },
+      { art: 'nicken', um: [0.4, 0.4], mitte: [0.22, 0.33], rx: 0.1, ry: 0.2, winkel: 0.03 },
+      { art: 'ohr', um: [0.2, 0.2], mitte: [0.185, 0.115], rx: 0.04, ry: 0.085, winkel: 0.22 },
+      { art: 'ohr', um: [0.25, 0.2], mitte: [0.25, 0.115], rx: 0.035, ry: 0.085, winkel: -0.22 },
+      { art: 'schweif', um: [0.815, 0.44], mitte: [0.828, 0.58], rx: 0.035, ry: 0.13, winkel: 0.15 },
     ],
     wind: [
       { mitte: [0.08, 0.92], rx: 0.13, ry: 0.1 }, { mitte: [0.95, 0.9], rx: 0.08, ry: 0.12 },
