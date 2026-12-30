@@ -15,6 +15,10 @@ const n = computed(() => zahl(eingabe.value))
 const max = computed(() => modus.value === 'staken' ? s.frei : s.gestakt)
 /** In Nimiq Pay braucht jede Aktion den Stand aus der Blockchain. */
 const gesperrt = computed(() => ui.beschaeftigt || (s.live && s.ketteOk !== true))
+/** Stake nicht lesbar: Staken geht nur, wenn der Nutzer sagt, dass er hier noch keinen Stake hat, oder ihn hier selbst angelegt hat. */
+const erstes = ref(false)
+const blind = computed(() => s.live && s.ketteOk === false)
+const stakenGesperrt = computed(() => ui.beschaeftigt || (s.live && s.ketteOk === null) || (blind.value && !s.hatStaker && !erstes.value))
 const gewaehlt = computed(() => s.validatoren.find(v => v.id === wahl.value) ?? validator.value)
 const wechsel = computed(() => !!wahl.value && wahl.value !== s.validator && (s.hatStaker || !s.live) && s.gestakt + s.inFreigabe + s.freigegeben > 0)
 const wartend = computed(() => s.inFreigabe + s.freigegeben)
@@ -56,7 +60,11 @@ function auszahlen() {
 <template>
   <Unterseite titel="Staken">
     <p v-if="s.live && s.ketteOk === null" class="hinweis" role="status">Dein Stake wird aus der Blockchain geladen. Das kann beim ersten Mal eine Minute dauern.</p>
-    <div v-else-if="s.live && s.ketteOk === false" class="hinweis" role="alert">Dein Stake konnte nicht gelesen werden. Ohne ihn lässt sich nicht sicher staken. <button class="leise" @click="neuLaden">Noch einmal versuchen</button></div>
+    <div v-else-if="s.live && s.ketteOk === false" class="hinweis" role="alert">Dein Stake konnte nicht gelesen werden. <button class="leise" @click="neuLaden">Noch einmal versuchen</button>
+      <label v-if="!s.hatStaker" class="haken"><input v-model="erstes" type="checkbox"> <span>Ich habe mit dieser Wallet noch nie gestakt und möchte jetzt zum ersten Mal staken.</span></label>
+      <span v-else>Angezeigt wird, was du hier gestakt hast. Freigeben geht erst, wenn der Stake wieder lesbar ist.</span>
+      <small v-if="s.ketteFehler" class="grund">Grund: {{ s.ketteFehler }}</small>
+    </div>
     <dl class="bestand">
       <div><dt>Gestakt</dt><dd>{{ nim(s.gestakt) }}</dd></div>
       <div v-if="s.gestakt || s.hatStaker"><dt>Validator</dt><dd>{{ validator.name }}</dd></div>
@@ -98,7 +106,7 @@ function auszahlen() {
       <p v-if="s.live && wartend" class="hinweis">Für die {{ nim(wartend) }}, die schon freigegeben sind, beginnt die Wartezeit dabei neu.</p>
     </template>
     <button v-if="modus === 'staken' && !n && wechsel" class="siegel" :disabled="gesperrt || (s.live && !s.gestakt && !!s.inFreigabe)" @click="wechseln">{{ s.live && s.gestakt ? 'Wechsel vorbereiten' : 'Validator wechseln' }}</button>
-    <button v-else class="siegel" :disabled="!n || !!fehler || gesperrt || (modus === 'staken' && !wahl) || (modus === 'staken' && s.live && wechsel)" @click="los">{{ modus === 'staken' ? 'Staken' : 'Freigeben' }}</button>
+    <button v-else class="siegel" :disabled="!n || !!fehler || (modus === 'staken' ? stakenGesperrt : gesperrt) || (modus === 'staken' && !wahl) || (modus === 'staken' && s.live && wechsel)" @click="los">{{ modus === 'staken' ? 'Staken' : 'Freigeben' }}</button>
     <p v-if="modus === 'staken' && s.live && wechsel && n" class="klein">Neuer Stake geht zu deinem jetzigen Validator {{ validator.name }}. Wähle ihn aus oder wechsle zuerst.</p>
   </Unterseite>
 </template>

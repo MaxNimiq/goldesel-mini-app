@@ -145,7 +145,12 @@ async function seite(netz, breite = 375) {
   await a.k(() => { window.__k.kaputt = true }); await a.klick('Mit Nimiq Pay verbinden'); await a.bis('Stake nicht lesbar')
   assert.match(await a.text(), /Dein Stake konnte nicht aus der Blockchain gelesen werden/)
   await a.klick('Staken', '.siegel'); await a.tippe('#stake', '500'); assert.ok(!await a.kann('Staken', '.siegel')); await a.bild('9-kaputt')
-  await a.k(() => { window.__k.kaputt = false }); await a.klick('Noch einmal versuchen'); await a.bis('Verbunden')
+  assert.match(await a.text(), /Grund: kein Netz/)
+  // Wer noch nie gestakt hat, darf trotzdem den ersten Stake anlegen.
+  await a.p.click('.haken input'); assert.ok(await a.kann('Staken', '.siegel')); await a.klick('Staken', '.siegel')
+  await a.bis('Gestakt 500'); assert.equal((await a.letzter())[0], 'sendNewStakerTransaction')
+  await warte(300); assert.match(await a.text(), /Gestakt 500/); await a.bild('9b-erststake')
+  await a.k(() => { window.__k.kaputt = false }); await a.bis('Verbunden') // Das Nachladen nach dem Staken liest den Stake jetzt wieder.
   assert.deepEqual(a.fehler, [])
 }
 

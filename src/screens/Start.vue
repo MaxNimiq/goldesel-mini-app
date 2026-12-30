@@ -28,7 +28,7 @@ onMounted(() => { ui.zurueck = 'start' })
       <h1 class="summe" :class="{ lang: nimGesamt >= 1e6 }">{{ ganz(nimGesamt) }}<sup class="einheit">NIM</sup></h1>
       <p class="unter">{{ s.unterwegs ? `davon ${nim(s.unterwegs)} unterwegs zu dir` : (s.netz === 'testnet' ? 'Testnet-NIM, ohne Geldwert' : 'Eurowerte folgen im nächsten Schritt') }}</p>
       <dl class="werte">
-        <div><dt>Gestakt</dt><dd>{{ s.ketteOk ? ganz(s.gestakt) : '…' }}</dd></div>
+        <div><dt>Gestakt</dt><dd>{{ s.ketteOk || s.gestakt ? ganz(s.gestakt) : '…' }}</dd></div>
         <div><dt>In der Wallet</dt><dd>{{ ganz(s.frei) }}</dd></div>
         <div><dt>Rewards</dt><dd>{{ s.ketteOk ? ganz(rewardsNim) : '…' }}</dd></div>
       </dl>

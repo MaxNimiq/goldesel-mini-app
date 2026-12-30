@@ -42,6 +42,8 @@ const BASIS = {
   unterwegs: 0,
   /** Stand aus der Blockchain: null solange er lädt, sonst ob das Laden geklappt hat */
   ketteOk: null as boolean | null,
+  /** Grund, warum der Stake nicht lesbar war, zur Fehlersuche */
+  ketteFehler: '',
   hatStaker: false,
   /** Stake, der schon zur Auszahlung vorgemerkt ist (in Nimiq: retired) */
   vorgemerkt: 0,

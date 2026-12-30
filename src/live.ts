@@ -93,12 +93,28 @@ export async function lade() {
     s.vorgaenge = liste.map((e): Vorgang => ({ id: neueNr(), datum: new Date(e.zeit), art: e.art, titel: e.titel, nim: nim(e.luna), eur: nim(e.luna) * KURS_NIM }))
     s.rewards = liste.filter(e => e.art === 'reward').map((e): Reward => ({ id: neueNr(), hash: e.hash, datum: new Date(e.zeit), nim: nim(e.luna), eur: nim(e.luna) * KURS_NIM, steuer: nim(e.luna) * KURS_NIM * s.satz, zurueckgelegt: false }))
     feiereNeueRewards()
-    s.ketteOk = true
+    s.ketteOk = true; s.ketteFehler = ''
+    merke(`goldesel-erststake-${s.adresse}`, '') // Die Blockchain weiß es jetzt genauer.
   }
   catch (e) {
     console.warn('Stand der Blockchain nicht lesbar', e)
+    s.ketteFehler = e instanceof Error ? e.message : String(e)
     if (s.ketteOk === null) s.ketteOk = false
+    if (s.ketteOk === false) zeigeGemerktenStake()
   }
+}
+
+/**
+ * Solange die Blockchain nicht lesbar ist, zeigt Goldesel den Stake, den der Nutzer hier selbst angelegt hat.
+ * Das ist nur eine Notiz auf diesem Gerät und ersetzt den echten Stand nicht.
+ */
+function zeigeGemerktenStake() {
+  try {
+    const g = JSON.parse(merke(`goldesel-erststake-${s.adresse}`) || 'null') as { nim: number, validator: string } | null
+    if (!g) return
+    s.hatStaker = true; s.gestakt = g.nim; s.validator = g.validator; stake.aktiv = luna(g.nim)
+  }
+  catch { /* keine Notiz */ }
 }
 
 /** Lässt den Esel Gold spucken, wenn seit dem letzten Blick ein Reward dazugekommen ist. */
@@ -126,9 +142,17 @@ async function sende<T>(auftrag: (n: Provider) => Promise<T>) {
 // --- Aktionen. Beträge in NIM, Nimiq Pay rechnet in Luna. ---
 export const senden = (n: number, an: string) => sende(p => p.sendBasicTransaction({ recipient: an.trim(), value: luna(n) }))
 
-export const staken = (n: number, validatorId: string) => sende(p => s.hatStaker
-  ? p.sendStakeTransaction({ value: luna(n) })
-  : p.sendNewStakerTransaction({ delegation: validatorId, value: luna(n) }))
+export async function staken(n: number, validatorId: string) {
+  const neu = !s.hatStaker
+  await sende(p => neu
+    ? p.sendNewStakerTransaction({ delegation: validatorId, value: luna(n) })
+    : p.sendStakeTransaction({ value: luna(n) }))
+  // Ohne lesbare Blockchain merkt sich Goldesel selbst, was hier gestakt wurde.
+  if (s.ketteOk === false) {
+    merke(`goldesel-erststake-${s.adresse}`, JSON.stringify({ nim: (neu ? 0 : s.gestakt) + n, validator: neu ? validatorId : s.validator }))
+    zeigeGemerktenStake()
+  }
+}
 
 /** Nimmt n NIM aus dem aktiven Stake. Ein Rest unter 1 NIM wird mit freigegeben. */
 export function freigeben(n: number) {

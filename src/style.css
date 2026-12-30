@@ -90,3 +90,7 @@ dialog { border: 0; margin: auto auto 0; width: min(100%, 430px); max-width: non
 .eng { font-size: 14px; max-width: 14em; overflow-wrap: anywhere }
 .faellig:disabled, .leise:disabled { opacity: .5; cursor: default }
 .summe .einheit { font: 600 .3em/1 'Outfit Variable', sans-serif; vertical-align: 1.5em; letter-spacing: .02em }
+
+.haken { display: flex; gap: 10px; align-items: flex-start; margin-top: 10px; min-height: 44px; }
+.haken input { width: 24px; height: 24px; flex: none; margin: 2px 0 0; }
+.grund { display: block; margin-top: 8px; opacity: .75; word-break: break-word; }
